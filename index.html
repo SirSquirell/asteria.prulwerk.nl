@@ -8,13 +8,11 @@
 <meta name="description" content="Chrome-extensie die uit je eigen DEGIRO-transacties, cashmutaties en dagelijkse slotkoersen terugrekent wat je portefeuille op elke dag waard was. Geen server, geen account, alles in je eigen browser.">
 <link rel="canonical" href="https://asteria.prulwerk.nl/">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#EAF4EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="fonts/archivo-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asteria.prulwerk.nl/">
 <meta property="og:site_name" content="prulwerk.nl">
@@ -24,7 +22,7 @@
 <meta property="og:image" content="https://asteria.prulwerk.nl/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Twee panelen naast elkaar: hetzelfde bedrag, maar alleen bij Asteria staat er een curve onder.">
+<meta property="og:image:alt" content="Grogg, een oranje blokjesfiguur, naast een tekstballon met Wat je rekening waard was, elke dag. en de naam Asteria op een lichtgroene grond">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -34,7 +32,7 @@
   "alternateName": "DEGIRO Portfolio History",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Chrome 116+",
-  "softwareVersion": "0.74.1",
+  "softwareVersion": "0.75.0",
   "inLanguage": "nl-NL",
   "url": "https://asteria.prulwerk.nl/",
   "codeRepository": "https://github.com/SirSquirell/Claudiclaude",
@@ -46,53 +44,31 @@
 }
 </script>
 <style>
-/* ============================================================
-   ZELFGEHOSTE ARCHIVO. Twee statische instances, 400 en 900:
-   dat is wat de pagina echt gebruikt (body-tekst en de zware
-   koppen). Tussenliggende font-weights vallen terug op 900, wat
-   consistent is met het zware, actuele merkbeeld en scheelt een
-   derde bestand. Geen Google Fonts meer: geen DNS-lookup, geen
-   TLS-handshake en geen derde partij in het kritieke pad.
-   ============================================================ */
 @font-face{
-  font-family:"Archivo"; font-style:normal; font-weight:400; font-display:swap;
-  src:url("fonts/archivo-400.woff2") format("woff2");
-}
-@font-face{
-  font-family:"Archivo"; font-style:normal; font-weight:900; font-display:swap;
-  src:url("fonts/archivo-900.woff2") format("woff2");
+  font-family:"Plus Jakarta Sans"; font-style:normal; font-weight:200 800; font-display:swap;
+  src:url("fonts/plus-jakarta-sans.woff2") format("woff2");
 }
 
-/* ============================================================
-   PAGINA-TOKENS  (overgenomen uit de bestaande site)
-   ============================================================ */
+/* De groene huisstijl van prulwerk.nl: een lichte modus. */
 :root{
-  --bg:#050505; --surface:#101010; --surface-2:#191919; --line:#262626;
-  --text:#F2F2F0; --text-2:#9A9A96; --text-3:#83837E;
-  --accent:#C9F531; --on-accent:#12120F; --accent-line:#C9F531;
-  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,monospace;
-  --r:14px;
-  --ease:cubic-bezier(.16,1,.3,1);
+  --bg:#EAF4EE; --surface:#FFFFFF; --surface-2:#DDEDE3; --line:#BFDCCB;
+  --text:#173F2D; --text-2:#3F6351; --text-3:#4B6E5D;
+  --accent:#1F7A4D; --accent-hover:#18613D; --on-accent:#FFFFFF; --accent-line:#1F7A4D;
+  --body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:var(--body);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --r:22px;
+  --ease:cubic-bezier(.23,1,.32,1);
   --gut:clamp(20px,5vw,48px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --bg:#F4F4F1; --surface:#FFFFFF; --surface-2:#EDEDE9; --line:#E3E3DD;
-    --text:#12120F; --text-2:#545450; --text-3:#66665F;
-    --accent:#A6D400; --on-accent:#12120F; --accent-line:#718F00;
-  }
-}
 
-/* App-palet: de gereconstrueerde product-UI houdt altijd zijn eigen donkere
-   kleuren, in beide paginathema's, precies zoals een schermafdruk niet meekleurt.
-   Daarom staat dit blok op :root en niet in een thema-media-query. */
+/* App-palet: de nagebouwde product-UI toont de app zoals hij nu is (tokens uit
+   src/ui/styles.css van Claudiclaude). */
 :root{
-  --a-bg:#0E1117; --a-panel:#151A22; --a-panel-2:#1B222C; --a-line:#242C38;
-  --a-text:#E8EDF5; --a-mut:#8B96A8; --a-dim:#737F91;
-  --a-blue:#5B8DEF; --a-blue-2:rgba(91,141,239,.16); --a-pink:#F2748C;
-  --a-amber:#E8964A; --a-green:#63C08A; --a-violet:#9C7CE0; --a-teal:#3FBF9E; --a-olive:#C9A227;
+  --a-bg:#FFFFFF; --a-panel:#F3F9F5; --a-panel-2:#DDEDE3; --a-line:#BFDCCB;
+  --a-text:#173F2D; --a-mut:#3F6351; --a-dim:#4B6E5D;
+  --a-series:#557CD4; --a-blue:#0B5FC4; --a-blue-2:rgba(11,95,196,.16); --a-pink:#C02434;
+  --a-amber:#785000;
 }
 
 *{box-sizing:border-box}
@@ -109,9 +85,9 @@ img,svg{display:block; max-width:100%}
    niet per component, zodat een nieuwe knop hem niet kan vergeten. */
 .btn:focus-visible, .pill:focus-visible, .tab:focus-visible, .mark:focus-visible,
 footer a:focus-visible, .range button:focus-visible, .ctrl .grp button:focus-visible{
-  outline:2px solid var(--accent-line); outline-offset:3px;
+  outline:2px solid var(--text); outline-offset:3px;
 }
-h1,h2,h3{font-family:var(--display); letter-spacing:-.03em; line-height:1.06; margin:0}
+h1,h2,h3{font-family:var(--display); letter-spacing:-.02em; line-height:1.06; margin:0}
 
 /* ============================================================
    RASTER
@@ -139,17 +115,17 @@ h1,h2,h3{font-family:var(--display); letter-spacing:-.03em; line-height:1.06; ma
 @media (prefers-reduced-transparency:reduce){
   .nav{backdrop-filter:none; background:var(--bg)}
 }
-.mark{font-family:var(--display); font-weight:900; font-size:18px; letter-spacing:-.02em; text-decoration:none}
-/* Wordmark: het achtervoegsel is lime. Een logotype valt buiten de contrasteis van
-   WCAG 1.4.3, dus in licht mag hier de accentkleur staan en niet de lijnvariant. */
-.mark i{font-style:normal; color:var(--accent); font-weight:900}
+.mark{font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:-.02em; text-decoration:none}
+/* Wordmark: "prulwerk" in de tekstkleur, ".nl" in het accent. */
+.mark i{font-style:normal; color:var(--accent); font-weight:700}
 .nav-r{display:flex; align-items:center; gap:8px}
 .pill{
-  font-size:13.5px; color:var(--text-2); text-decoration:none; white-space:nowrap;
-  padding:8px 15px; border:1px solid var(--line); border-radius:999px;
+  font-size:14px; font-weight:600; color:var(--text); text-decoration:none; white-space:nowrap;
+  display:inline-flex; align-items:center; min-height:44px;
+  padding:0 18px; border:1.5px solid var(--line); border-radius:999px; background:var(--surface);
   transition:color .25s var(--ease), border-color .25s var(--ease), transform .1s var(--ease);
 }
-@media (hover:hover) and (pointer:fine){ .pill:hover{color:var(--text); border-color:var(--text-3)} }
+@media (hover:hover) and (pointer:fine){ .pill:hover{border-color:var(--accent)} }
 .pill:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){ .pill{transition:color .25s, border-color .25s} .pill:active{transform:none} }
 @media (max-width:720px){ .nav-r .pill:not(:last-child){display:none} }
@@ -162,53 +138,41 @@ h1,h2,h3{font-family:var(--display); letter-spacing:-.03em; line-height:1.06; ma
   gap:clamp(32px,4.5vw,64px); align-items:center;
   padding:clamp(56px,7vw,88px) 0 clamp(20px,3vw,34px);
 }
-.eyebrow{
-  font-family:var(--display); font-weight:700; font-size:11px; letter-spacing:.15em;
-  text-transform:uppercase; color:var(--text-3); margin:0 0 22px;
+.say{grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:16px 28px}
+.say img{width:140px; height:auto; flex:none}
+.bubble{position:relative; flex:1 1 180px; min-width:0; display:flex}
+.bubble h1{
+  flex:1 1 auto; padding:22px 32px 26px; border:1.5px solid var(--line); border-radius:var(--r);
+  background:var(--surface); font-size:clamp(25px,4.4vw,44px); line-height:1.1;
 }
-.hero h1{font-size:clamp(31px,3.6vw,46px); font-weight:900; letter-spacing:-.035em; max-width:23ch}
-.hero h1 u{
-  text-decoration:none; position:relative; padding-bottom:.02em;
-}
-.hero h1 u::after{
-  content:""; position:absolute; left:0; right:0; bottom:.06em; height:.13em; border-radius:2px;
-  background:var(--accent); transform:scaleX(1); transform-origin:left;
-}
-@media (prefers-reduced-motion:no-preference){
-  /* Eén keer, bij het laden: de kop staat er al, de streep komt er net na aan.
-     Boven de vouw, dus geen scroll-trigger nodig, alleen een korte vertraging
-     zodat hij leest als "arriveert na de kop" en niet als "komt tegelijk mee". */
-  .hero h1 u::after{transform:scaleX(0); animation:underline-in .5s var(--ease) .3s both}
-}
-@keyframes underline-in{to{transform:scaleX(1)}}
+.bubble svg{position:absolute; left:-15.5px; bottom:16px; overflow:visible}
+.acc{color:var(--accent)}
+.who{display:flex; align-items:center; gap:12px; margin:0; font-weight:700; font-size:20px}
+.who img{width:40px; height:40px}
 .hero p{color:var(--text-2); font-size:17.5px; margin:24px 0 0; max-width:46ch}
 .cta{display:flex; flex-wrap:wrap; gap:11px; margin-top:34px}
 .btn{
-  font-family:var(--display); font-weight:700; font-size:14.5px; text-decoration:none;
-  padding:13px 24px; border-radius:999px; border:1px solid transparent; white-space:nowrap;
+  font-family:var(--display); font-weight:600; font-size:16px; text-decoration:none;
+  display:inline-flex; align-items:center; min-height:44px;
+  padding:0 22px; border-radius:999px; border:1.5px solid transparent; white-space:nowrap;
   transition:transform .22s var(--ease), background-color .22s var(--ease), border-color .22s var(--ease), color .22s var(--ease);
 }
 .btn:active{transform:translateY(1px) scale(.985)}
 @media (max-width:480px){
-  .btn{padding:12px 18px; font-size:14px}
-  .eyebrow{letter-spacing:.1em; font-size:10.5px}
-  /* Kleinere kop, dus iets minder negatieve tracking: dezelfde letter-spacing
-     als op desktop leest op dit formaat te dichtgeknepen. */
-  .hero h1{letter-spacing:-.03em}
+  .btn{padding:0 18px; font-size:15px}
+  .say{gap:16px}
+  .say img{width:84px}
+  .bubble{flex-basis:150px}
+  .bubble h1{padding:14px 16px 16px}
 }
 .btn-1{background:var(--accent); color:var(--on-accent)}
-.btn-2{border-color:var(--line); color:var(--text-2)}
+.btn-2{border-color:var(--line); background:var(--surface); color:var(--text)}
 @media (hover:hover) and (pointer:fine){
-  .btn-1:hover{transform:translateY(-1px)}
-  .btn-2:hover{color:var(--text); border-color:var(--text-3); transform:translateY(-1px)}
+  .btn-1:hover{transform:translateY(-1px); background:var(--accent-hover)}
+  .btn-2:hover{border-color:var(--accent); transform:translateY(-1px)}
 }
 
 .hero-vis{position:relative}
-@media (min-width:1400px){
-  /* de bleed: op brede schermen loopt de visual voorbij de contentkolom,
-     zodat de rechterhelft niet leeg blijft staan. */
-  .hero-vis{margin-right:-100px}
-}
 @media (max-width:980px){
   .hero{grid-template-columns:1fr; padding-top:56px}
   .hero p{max-width:52ch}
@@ -223,46 +187,46 @@ h1,h2,h3{font-family:var(--display); letter-spacing:-.03em; line-height:1.06; ma
   .empty-plot{height:78px}
 }
 .vs-card{
-  border:1px solid var(--a-line); border-radius:var(--r); overflow:hidden;
+  border:1.5px solid var(--a-line); border-radius:var(--r); overflow:hidden;
   background:var(--a-bg); color:var(--a-text);
   display:flex; flex-direction:column;
 }
 .vs-head{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
   padding:12px 16px; border-bottom:1px solid var(--a-line);
-  font-family:var(--display); font-weight:700; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  font-family:var(--display); font-weight:700; font-size:13px;
   color:var(--a-mut);
 }
-.vs-head b{color:var(--a-text); font-weight:700; letter-spacing:.14em}
+.vs-head b{color:var(--a-text); font-weight:700; }
 .vs-body{padding:20px 16px 16px; flex:1; display:flex; flex-direction:column}
 .big{
   font-family:var(--display); font-weight:700; letter-spacing:-.03em;
   font-variant-numeric:tabular-nums; font-size:clamp(23px,2.5vw,31px); line-height:1.05;
   white-space:nowrap;
 }
-.sub{font-size:12.5px; color:var(--a-mut); margin-top:7px}
+.sub{font-size:13px; color:var(--a-mut); margin-top:7px}
 .vs-plot{margin-top:auto; padding-top:18px}
 .empty-plot{
   height:120px; border-radius:8px; border:1px dashed var(--a-line);
   display:grid; place-items:center; position:relative;
 }
-.empty-plot span{font-size:12px; color:var(--a-dim)}
+.empty-plot span{font-size:13px; color:var(--a-dim)}
 .empty-plot i{
   position:absolute; right:14px; top:26px; width:7px; height:7px; border-radius:99px;
   background:var(--a-blue); box-shadow:0 0 0 4px var(--a-blue-2);
 }
 .axis{
   display:flex; justify-content:space-between; margin-top:8px;
-  font-size:11px; color:var(--a-dim); font-variant-numeric:tabular-nums;
+  font-size:13px; color:var(--a-dim); font-variant-numeric:tabular-nums;
 }
 .demo{
-  margin-top:14px; font-size:11.5px; color:var(--text-3);
+  margin-top:14px; font-size:13px; color:var(--text-3);
 }
 
 /* ============================================================
    SECTIEKOPPEN  (gestapeld, nooit links-groot / rechts-klein)
    ============================================================ */
-h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
+h2{font-size:clamp(28px,3.6vw,42px); font-weight:700}
 .lead{color:var(--text-2); margin:20px 0 0; max-width:62ch; font-size:17px}
 .lead + .lead{margin-top:14px}
 
@@ -301,8 +265,8 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
   .bento > .wide{grid-column:auto}
 }
 .tile{
-  border:1px solid var(--line); border-radius:var(--r); padding:26px;
-  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1.5px solid var(--line); border-radius:var(--r); padding:26px;
+  background:var(--surface);
   display:flex; flex-direction:column; gap:20px;
 }
 .tile > .txt{max-width:64ch}
@@ -310,6 +274,10 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
 .tile p{margin:0; color:var(--text-2); font-size:14.8px; line-height:1.6}
 .tile .ui{margin-top:auto}
 .tile.wide .ui{margin-top:0}
+
+.tile h3 + p{margin-top:8px}
+@media (max-width:480px){ .tile{padding:18px} .tile .kpis.pack{gap:16px} }
+@media (max-width:360px){ .tile .kpis.pack{grid-template-columns:minmax(0,1fr)} }
 
 /* ============================================================
    3 — TABS: zeven pagina's, één leesbare uitsnede per keer
@@ -320,13 +288,13 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
 }
 .tabs::-webkit-scrollbar{display:none}
 .tab{
-  font-family:var(--display); font-weight:700; font-size:13.5px; white-space:nowrap;
-  padding:9px 16px; border-radius:999px; border:1px solid var(--line);
-  background:transparent; color:var(--text-2); cursor:pointer; scroll-snap-align:start;
+  font-family:var(--display); font-weight:600; font-size:14px; white-space:nowrap;
+  min-height:44px; padding:0 18px; border-radius:999px; border:1.5px solid var(--line);
+  background:var(--surface); color:var(--text); cursor:pointer; scroll-snap-align:start;
   transition:color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease),
     transform .14s var(--ease);
 }
-@media (hover:hover) and (pointer:fine){ .tab:hover{color:var(--text); border-color:var(--text-3)} }
+@media (hover:hover) and (pointer:fine){ .tab:not([aria-selected="true"]):hover{border-color:var(--accent)} }
 .tab:active{transform:scale(.97)}
 .tab[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 @media (prefers-reduced-motion:reduce){ .tab{transition:color .2s, border-color .2s, background-color .2s} .tab:active{transform:none} }
@@ -365,8 +333,7 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
 @media (max-width:760px){ .facts{grid-template-columns:1fr} }
 .facts > div{padding:22px 0 24px}
 .facts dt{
-  font-family:var(--display); font-weight:700; font-size:11px; letter-spacing:.13em;
-  text-transform:uppercase; color:var(--text-3); margin-bottom:8px;
+  font-family:var(--display); font-weight:700; font-size:13px; color:var(--text-3); margin-bottom:8px;
 }
 .facts dd{margin:0; color:var(--text-2); font-size:14.8px; line-height:1.58}
 
@@ -374,7 +341,7 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
    5 — INGESLOTEN PROZA (wat het niet is)
    ============================================================ */
 .honest{
-  border:1px solid var(--line); border-radius:20px; background:var(--surface);
+  border:1.5px solid var(--line); border-radius:var(--r); background:var(--surface);
   padding:clamp(30px,4.5vw,54px);
 }
 .honest h2{font-size:clamp(24px,3vw,34px)}
@@ -404,10 +371,10 @@ h2{font-size:clamp(28px,3.6vw,42px); font-weight:900}
   opacity:.55; pointer-events:none;
   background:var(--surface-2); color:var(--text-2); border-color:var(--line);
 }
-.btn[data-state="absent"]{background:transparent; border-color:var(--line); color:var(--text-2)}
-@media (hover:hover) and (pointer:fine){ .btn[data-state="absent"]:hover{color:var(--text); border-color:var(--text-3)} }
+.btn[data-state="absent"]{background:var(--surface); border-color:var(--line); color:var(--text)}
+@media (hover:hover) and (pointer:fine){ .btn[data-state="absent"]:hover{border-color:var(--accent)} }
 .btn[data-state="ready"]{background:var(--accent); color:var(--on-accent)}
-.btn[data-state="error"]{background:transparent; border-color:var(--line); color:var(--text-2)}
+.btn[data-state="error"]{background:var(--surface); border-color:var(--line); color:var(--text)}
 .demostate{
   margin:14px 0 0; font-size:13.5px; color:var(--text-3); max-width:52ch;
   min-height:1.4em; opacity:1; transition:opacity .16s var(--ease);
@@ -424,7 +391,7 @@ footer{
   color:var(--text-3); font-size:13.5px;
 }
 .ver{
-  font-family:var(--mono); font-size:12.5px; color:var(--text-3);
+  font-size:13px; color:var(--text-3);
   font-variant-numeric:tabular-nums;
 }
 .ver b{color:var(--text-2); font-weight:500}
@@ -443,43 +410,41 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
 /* ============================================================
    ===========  GERECONSTRUEERDE PRODUCT-UI  ==================
    Geen screenshot: echte HTML op 1:1, dus leesbaar op elk formaat.
-   Kleuren komen uit de extensie zelf en draaien niet mee met het
-   paginathema, precies zoals een schermafdruk ook niet meekleurt.
+   Kleuren komen uit de extensie zelf.
    ============================================================ */
 .ui{
-  border:1px solid var(--a-line); border-radius:var(--r); overflow:hidden;
+  border:1.5px solid var(--a-line); border-radius:var(--r); overflow:hidden;
   background:var(--a-bg); color:var(--a-text);
   font-size:13.5px; line-height:1.5;
 }
 .ui-bar{
   display:flex; align-items:center; gap:10px; padding:11px 15px;
-  border-bottom:1px solid var(--a-line); background:var(--a-panel);
+  border-bottom:1px solid var(--a-line);
 }
-.ui-bar .tick{width:3px; height:15px; border-radius:2px; background:var(--a-amber)}
 .ui-bar .ui-title{
   margin:0; font-family:var(--display); font-weight:700; font-size:14px;
   letter-spacing:-.01em; color:var(--a-text);
 }
-.ui-bar .meta{margin-left:auto; font-size:11px; color:var(--a-dim); font-variant-numeric:tabular-nums; text-align:right}
+.ui-bar .meta{margin-left:auto; font-size:13px; color:var(--a-dim); font-variant-numeric:tabular-nums; text-align:right}
 .ui-in{padding:18px 16px}
 
-/* periode-rail */
+/* periode-rail, zoals de app: een lijn eronder, de keuze onderstreept */
 .range{
-  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
-  padding:8px; border:1px solid var(--a-line); border-radius:10px; background:var(--a-panel);
+  display:flex; align-items:center; gap:2px; flex-wrap:wrap;
+  border-bottom:1px solid var(--a-line);
 }
-.range .lbl{font-size:11.5px; color:var(--a-mut); padding:0 6px}
+.range .lbl{font-size:13px; color:var(--a-mut); padding-right:6px}
 .range button{
-  font:inherit; font-weight:600; font-size:12.5px; color:var(--a-text);
-  background:transparent; border:0; border-radius:999px; padding:6px 13px; cursor:pointer;
-  transition:background-color .18s var(--ease), color .18s var(--ease), transform .14s var(--ease);
+  font:inherit; font-weight:600; font-size:13px; color:var(--a-mut);
+  background:transparent; border:0; border-bottom:2px solid transparent; padding:8px 11px; cursor:pointer;
+  transition:color .18s var(--ease), transform .14s var(--ease);
 }
-@media (hover:hover) and (pointer:fine){ .range button:hover{background:var(--a-panel-2)} }
+@media (hover:hover) and (pointer:fine){ .range button:hover{color:var(--a-text)} }
 .range button:active{transform:scale(.96)}
-.range button[aria-pressed="true"]{background:var(--a-panel-2); box-shadow:inset 0 0 0 1px var(--a-line)}
-.range .sep{margin-left:auto; font-size:11.5px; color:var(--a-mut); padding-right:6px}
+.range button[aria-pressed="true"]{color:var(--accent); border-bottom-color:var(--accent)}
+.range .sep{margin-left:auto; font-size:13px; color:var(--a-mut); padding-right:6px}
 .period{
-  font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--a-dim);
+  font-size:13px; color:var(--a-dim);
   font-variant-numeric:tabular-nums; margin-bottom:10px;
   transition:opacity .16s var(--ease);
 }
@@ -493,13 +458,12 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
 @media (max-width:640px){ .kpis, .kpis.four{grid-template-columns:1fr 1fr} }
 .kpi .k{
   display:flex; align-items:center; gap:7px;
-  font-family:var(--display); font-weight:700; font-size:10.5px; letter-spacing:.13em;
-  text-transform:uppercase; color:var(--a-mut); margin-bottom:9px;
+  font-family:var(--display); font-weight:700; font-size:13px; color:var(--a-mut); margin-bottom:9px;
 }
 .kpi .k::before{content:""; width:5px; height:5px; background:var(--a-dim); border-radius:1px}
 .info{
-  margin-left:auto; width:15px; height:15px; border-radius:99px; border:1px solid var(--a-line);
-  color:var(--a-mut); font-size:9.5px; font-style:italic; display:grid; place-items:center;
+  margin-left:auto; width:18px; height:18px; line-height:1; border-radius:99px; border:1px solid var(--a-line);
+  color:var(--a-mut); font-size:13px; font-style:italic; display:grid; place-items:center;
   cursor:help; flex:none;
 }
 .kpi .v{
@@ -508,32 +472,32 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
 }
 .kpi.lg .v{font-size:clamp(25px,2.7vw,36px)}
 .kpi .v.sm{font-size:20px}
-.kpi .n{font-size:11.5px; color:var(--a-mut); margin-top:7px}
+.kpi .n{font-size:13px; color:var(--a-mut); margin-top:7px}
 .pos{color:var(--a-blue)} .neg{color:var(--a-pink)}
 
 /* grafiek */
 .chart{margin-top:20px; border-top:1px solid var(--a-line); padding-top:16px}
 .chart-h{
-  display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--a-text);
+  display:flex; align-items:center; gap:8px; font-size:13px; color:var(--a-text);
   font-weight:600; margin-bottom:10px;
 }
 .chart svg{width:100%; height:auto}
-.legend{display:flex; gap:16px; margin-top:10px; font-size:11.5px; color:var(--a-mut); flex-wrap:wrap}
+.legend{display:flex; gap:16px; margin-top:10px; font-size:13px; color:var(--a-mut); flex-wrap:wrap}
 .legend i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; vertical-align:-1px}
 .note{
-  margin-top:12px; font-size:11px; color:var(--a-dim); line-height:1.45;
+  margin-top:12px; font-size:13px; color:var(--a-dim); line-height:1.45;
 }
 
 /* controlerij (outlook) */
-.ctrl{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--a-mut)}
-.ctrl .grp{display:flex; gap:4px; padding:3px; border:1px solid var(--a-line); border-radius:8px; background:var(--a-panel)}
+.ctrl{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--a-mut)}
+.ctrl .grp{display:flex; flex-wrap:wrap; gap:4px; padding:3px; border-radius:999px; background:var(--a-panel)}
 .ctrl .grp button{
-  font:inherit; font-weight:600; color:var(--a-text); background:transparent; border:0;
-  border-radius:6px; padding:5px 10px; cursor:pointer;
+  font:inherit; font-weight:600; color:var(--a-text); background:transparent; border:1.5px solid transparent;
+  border-radius:999px; padding:5px 10px; cursor:pointer;
   transition:background-color .18s var(--ease), transform .14s var(--ease);
 }
 .ctrl .grp button:active{transform:scale(.96)}
-.ctrl .grp button[aria-pressed="true"]{background:var(--a-panel-2)}
+.ctrl .grp button[aria-pressed="true"]{background:var(--a-bg); border-color:var(--a-line)}
 @media (prefers-reduced-motion:reduce){
   .range button, .ctrl .grp button{transition:background-color .18s, color .18s}
   .range button:active, .ctrl .grp button:active{transform:none}
@@ -551,22 +515,22 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
   .row{grid-template-columns:1fr 1fr; row-gap:8px}
   .row .barcell{grid-column:1 / -1}
 }
-.tickr{font-weight:600; font-size:12.5px}
-.tickr small{display:block; color:var(--a-dim); font-weight:400; font-size:11px}
+.tickr{font-weight:600; font-size:13px}
+.tickr small{display:block; color:var(--a-dim); font-weight:400; font-size:13px}
 .num{font-variant-numeric:tabular-nums; font-size:13px; text-align:right}
 .bar{height:6px; border-radius:99px; overflow:hidden; display:flex; background:var(--a-panel-2)}
 .bar .paid{background:var(--a-dim)}
 .bar .grown{background:var(--a-blue)}
 .bar .lost{background:var(--a-pink)}
-.barcell small{display:block; margin-top:7px; font-size:11px; color:var(--a-mut); font-variant-numeric:tabular-nums}
+.barcell small{display:block; margin-top:7px; font-size:13px; color:var(--a-mut); font-variant-numeric:tabular-nums}
 
 /* jaartabel (performance) */
 .yeartable{display:grid; margin-top:18px; border-top:1px solid var(--a-line); padding-top:6px}
 .yearrow{display:grid; grid-template-columns:56px 1fr 90px 90px; gap:10px; padding:9px 0; align-items:baseline}
 .yearrow + .yearrow{border-top:1px solid var(--a-line)}
-.yearrow .yr{font-weight:700; font-size:12.5px}
-.yearrow .lbl{font-size:11px; color:var(--a-dim)}
-.yearrow .num{text-align:right; font-size:12.5px}
+.yearrow .yr{font-weight:700; font-size:13px}
+.yearrow .lbl{font-size:13px; color:var(--a-dim)}
+.yearrow .num{text-align:right; font-size:13px}
 
 /* staafjes (performance) */
 .bars{display:flex; align-items:flex-end; gap:3px; height:104px; margin-top:6px;
@@ -578,31 +542,31 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
 .io{display:grid; grid-template-columns:1fr 1fr; gap:14px}
 .io.four{grid-template-columns:repeat(4,1fr)}
 @media (max-width:700px){ .io.four{grid-template-columns:1fr 1fr} }
-.io > div{border:1px solid var(--a-line); border-radius:10px; padding:15px; background:var(--a-panel)}
-.io .k{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--a-mut); font-weight:700; font-family:var(--display)}
+.io > div{border:1.5px solid var(--a-line); border-radius:14px; padding:15px; background:var(--a-panel)}
+.io .k{font-size:13px; color:var(--a-mut); font-weight:700; font-family:var(--display)}
 .io .v{font-family:var(--display); font-weight:700; font-size:22px; margin-top:8px; font-variant-numeric:tabular-nums}
-.io .n{font-size:11.5px; color:var(--a-dim); margin-top:6px}
+.io .n{font-size:13px; color:var(--a-dim); margin-top:6px}
 
 /* waarschuwingsbalk (outlook / notices) */
 .warn{
   display:flex; gap:11px; align-items:flex-start;
-  border:1px solid rgba(232,150,74,.35); background:rgba(232,150,74,.08);
-  border-radius:10px; padding:13px 15px; font-size:12.5px; color:var(--a-text);
+  border:1px solid rgba(120,80,0,.35); background:rgba(120,80,0,.06);
+  border-radius:14px; padding:13px 15px; font-size:13px; color:var(--a-text);
 }
-.warn.red{border-color:rgba(242,116,140,.4); background:rgba(242,116,140,.09)}
-.warn b{display:block; font-family:var(--display); font-weight:700; font-size:12.5px; margin-bottom:3px}
-.warn p{margin:0; color:var(--a-mut); font-size:12px; line-height:1.5}
+.warn.red{border-color:rgba(192,36,52,.4); background:rgba(192,36,52,.06)}
+.warn b{display:block; font-family:var(--display); font-weight:700; font-size:13px; margin-bottom:3px}
+.warn p{margin:0; color:var(--a-mut); font-size:13px; line-height:1.5}
 .warn .dotbar{width:3px; align-self:stretch; border-radius:2px; background:var(--a-amber); flex:none}
 .warn.red .dotbar{background:var(--a-pink)}
 
 /* severity-chips */
 .chips{display:flex; gap:7px; flex-wrap:wrap}
 .chip{
-  font-size:11px; font-weight:600; padding:4px 10px; border-radius:999px;
+  font-size:13px; font-weight:600; padding:4px 10px; border-radius:999px;
   border:1px solid var(--a-line); color:var(--a-mut);
 }
-.chip.note{border-color:rgba(91,141,239,.45); color:var(--a-blue)}
-.chip.ok{border-color:rgba(99,192,138,.35); color:var(--a-green)}
+.chip.note{border-color:var(--a-series); color:var(--a-blue)}
+.chip.ok{border-color:var(--a-blue); color:var(--a-blue)}
 
 /* bedragen uit */
 .masked{
@@ -630,9 +594,15 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
      ============================================================ -->
 <div class="shell">
   <header class="hero">
+    <div class="say">
+      <img src="grogg.webp" alt="" width="343" height="264">
+      <div class="bubble">
+        <h1>Wat je rekening waard was, <span class="acc">elke dag</span>.</h1>
+        <svg width="16" height="22" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M14.5 1.5 L1.5 11 L14.5 20.5" fill="#FFFFFF" stroke="#BFDCCB" stroke-width="1.5" stroke-linejoin="round"/><rect x="14.2" y="2.6" width="2.2" height="17.8" fill="#FFFFFF"/></svg>
+      </div>
+    </div>
     <div>
-      <p class="eyebrow">Asteria · portefeuillehistorie voor DEGIRO</p>
-      <h1>Wat je rekening waard was, <u>elke dag</u>.</h1>
+      <p class="who"><img src="favicon.svg" alt="" width="40" height="40">Asteria</p>
       <p>Asteria rekent uit je eigen transacties en slotkoersen terug wat je portefeuille elke dag waard was, iets wat DEGIRO's interface niet laat zien.</p>
       <div class="cta">
         <a class="btn btn-1" href="#repo">Broncode</a>
@@ -663,19 +633,19 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
               <svg viewBox="0 0 640 132" role="img" aria-label="Portefeuillewaarde van januari 2021 tot augustus 2026, van ongeveer 8.000 euro naar 121.303 euro.">
                 <defs>
                   <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#5B8DEF" stop-opacity=".30"/>
-                    <stop offset="1" stop-color="#5B8DEF" stop-opacity="0"/>
+                    <stop offset="0" stop-color="#557CD4" stop-opacity=".30"/>
+                    <stop offset="1" stop-color="#557CD4" stop-opacity="0"/>
                   </linearGradient>
                 </defs>
-                <g stroke="#242C38" stroke-width="1">
+                <g stroke="#E2EEE7" stroke-width="1">
                   <line x1="0" y1="34" x2="640" y2="34"/>
                   <line x1="0" y1="68" x2="640" y2="68"/>
                   <line x1="0" y1="102" x2="640" y2="102"/>
                 </g>
                 <path fill="url(#g1)" d="M4,116 L60,113 L104,108 L148,110 L186,104 L214,100 L232,74 L262,69 L300,60 L332,55 L358,63 L392,48 L424,41 L456,36 L486,44 L520,29 L556,24 L592,19 L636,14 L636,124 L4,124 Z"/>
-                <path fill="none" stroke="#5B8DEF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+                <path fill="none" stroke="#557CD4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
                   d="M4,116 L60,113 L104,108 L148,110 L186,104 L214,100 L232,74 L262,69 L300,60 L332,55 L358,63 L392,48 L424,41 L456,36 L486,44 L520,29 L556,24 L592,19 L636,14"/>
-                <g fill="#5B8DEF" opacity=".7">
+                <g fill="#557CD4" opacity=".7">
                   <path d="M40,124 l4,-6 l4,6 Z"/><path d="M120,124 l4,-6 l4,6 Z"/><path d="M200,124 l4,-6 l4,6 Z"/>
                   <path d="M280,124 l4,-6 l4,6 Z"/><path d="M360,124 l4,-6 l4,6 Z"/><path d="M440,124 l4,-6 l4,6 Z"/>
                   <path d="M520,124 l4,-6 l4,6 Z"/><path d="M600,124 l4,-6 l4,6 Z"/>
@@ -704,7 +674,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       </div>
 
       <div class="ui" aria-label="Uitsnede: holdings met splitbalk, echte demodata">
-        <div class="ui-bar"><span class="tick"></span><p class="ui-title">Holdings</p><span class="meta">paid in vs grown</span></div>
+        <div class="ui-bar"><p class="ui-title">Holdings</p><span class="meta">paid in vs grown</span></div>
         <div class="ui-in">
           <div class="rows">
             <div class="row">
@@ -861,7 +831,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Overview -->
       <div class="panel" id="p1" role="tabpanel" aria-labelledby="t1" data-on>
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Portfolio history</p><span class="meta">2021-01-04 → 2026-08-18 · 2.053 dagen</span></div>
+          <div class="ui-bar"><p class="ui-title">Portfolio history</p><span class="meta">2021-01-04 → 2026-08-18 · 2.053 dagen</span></div>
           <div class="ui-in">
             <div class="kpis">
               <div class="kpi lg">
@@ -883,17 +853,17 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
             <div class="chart">
               <div class="chart-h">Waarde inclusief cash</div>
               <svg viewBox="0 0 640 120" role="img" aria-label="Verloop van de portefeuillewaarde inclusief cash, van ongeveer 8.000 naar 121.303 euro.">
-                <g stroke="#242C38" stroke-width="1">
+                <g stroke="#E2EEE7" stroke-width="1">
                   <line x1="0" y1="30" x2="640" y2="30"/><line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="90" x2="640" y2="90"/>
                 </g>
-                <path fill="none" stroke="#5B8DEF" stroke-width="2" stroke-linejoin="round"
+                <path fill="none" stroke="#557CD4" stroke-width="2" stroke-linejoin="round"
                   d="M4,105 L60,102 L104,98 L148,100 L186,94 L214,90 L232,66 L262,62 L300,54 L332,49 L358,57 L392,43 L424,37 L456,32 L486,39 L520,26 L556,21 L592,17 L636,12"/>
-                <path fill="none" stroke="#7C8798" stroke-width="1.4" stroke-dasharray="4 4"
+                <path fill="none" stroke="#7B52AB" stroke-width="1.4" stroke-dasharray="4 4"
                   d="M4,110 L104,106 L214,99 L300,88 L392,76 L486,62 L556,52 L636,44"/>
               </svg>
               <div class="legend">
-                <span><i style="background:#5B8DEF"></i>Waarde</span>
-                <span><i style="background:#7C8798"></i>Ingelegd</span>
+                <span><i style="background:#557CD4"></i>Waarde</span>
+                <span><i style="background:#7B52AB"></i>Ingelegd</span>
               </div>
               <p class="note">Reconciles to the cent. 100,0% measured, 0 van de 2.053 dagen geschat.</p>
             </div>
@@ -904,7 +874,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Performance -->
       <div class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Performance</p><span class="meta">per maand · geketend</span></div>
+          <div class="ui-bar"><p class="ui-title">Performance</p><span class="meta">per maand · geketend</span></div>
           <div class="ui-in">
             <div class="chart-h">Result per period</div>
             <div class="bars" aria-hidden="true">
@@ -937,7 +907,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Composition -->
       <div class="panel" id="p3" role="tabpanel" aria-labelledby="t3">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Composition</p><span class="meta">zes grootste posities, de rest gebundeld</span></div>
+          <div class="ui-bar"><p class="ui-title">Composition</p><span class="meta">zes grootste posities, de rest gebundeld</span></div>
           <div class="ui-in">
             <div class="kpis pack" style="margin-bottom:18px">
               <div class="kpi">
@@ -954,25 +924,25 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
             <div class="chart-h">What the portfolio is made of</div>
             <svg viewBox="0 0 640 130" role="img" aria-label="Gestapelde dagelijkse waarde per positie: ASML, VWRL, BESI, SHELL, PROP, PRX, Other (7) en Cash, van januari 2021 tot augustus 2026.">
               <g stroke="none">
-                <path fill="#5B8DEF" d="M4,121.4 90,118.7 180,115.2 270,111.2 360,107.7 450,104.6 540,102.0 636,99.8 L636,124 540,124 450,124 360,124 270,124 180,124 90,124 4,124 Z"/>
-                <path fill="#9C7CE0" d="M4,118.0 90,112.0 180,104.0 270,95.0 360,87.0 450,80.0 540,74.0 636,69.0 L636,99.8 540,102.0 450,104.6 360,107.7 270,111.2 180,115.2 90,118.7 4,121.4 Z"/>
-                <path fill="#3FBF9E" d="M4,115.6 90,107.2 180,96.0 270,83.4 360,72.2 450,62.4 540,54.0 636,47.0 L636,69.0 540,74.0 450,80.0 360,87.0 270,95.0 180,104.0 90,112.0 4,118.0 Z"/>
-                <path fill="#E8964A" d="M4,113.4 90,102.9 180,88.8 270,73.0 360,58.9 450,46.6 540,36.0 636,27.2 L636,47.0 540,54.0 450,62.4 360,72.2 270,83.4 180,96.0 90,107.2 4,115.6 Z"/>
-                <path fill="#C9A227" d="M4,112.6 90,101.4 180,86.6 270,69.8 360,55.0 450,42.0 540,31.0 636,21.6 L636,27.2 540,36.0 450,46.6 360,58.9 270,73.0 180,88.8 90,102.9 4,113.4 Z"/>
-                <path fill="#63C08A" d="M4,112.1 90,100.6 180,85.4 270,68.0 360,52.8 450,39.4 540,28.0 636,18.2 L636,21.6 540,31.0 450,42.0 360,55.0 270,69.8 180,86.6 90,101.4 4,112.6 Z"/>
-                <path fill="#F2748C" d="M4,111.0 90,99.0 180,83.0 270,64.5 360,48.5 450,34.5 540,22.5 636,13.0 L636,18.2 540,28.0 450,39.4 360,52.8 270,68.0 180,85.4 90,100.6 4,112.1 Z"/>
-                <path fill="#8B96A8" d="M4,110.0 90,97.5 180,80.5 270,61.0 360,44.0 450,30.0 540,18.5 636,10.0 L636,13.0 540,22.5 450,34.5 360,48.5 270,64.5 180,83.0 90,99.0 4,111.0 Z"/>
+                <path fill="#557CD4" d="M4,121.4 90,118.7 180,115.2 270,111.2 360,107.7 450,104.6 540,102.0 636,99.8 L636,124 540,124 450,124 360,124 270,124 180,124 90,124 4,124 Z"/>
+                <path fill="#7B52AB" d="M4,118.0 90,112.0 180,104.0 270,95.0 360,87.0 450,80.0 540,74.0 636,69.0 L636,99.8 540,102.0 450,104.6 360,107.7 270,111.2 180,115.2 90,118.7 4,121.4 Z"/>
+                <path fill="#00868B" d="M4,115.6 90,107.2 180,96.0 270,83.4 360,72.2 450,62.4 540,54.0 636,47.0 L636,69.0 540,74.0 450,80.0 360,87.0 270,95.0 180,104.0 90,112.0 4,118.0 Z"/>
+                <path fill="#B0461A" d="M4,113.4 90,102.9 180,88.8 270,73.0 360,58.9 450,46.6 540,36.0 636,27.2 L636,47.0 540,54.0 450,62.4 360,72.2 270,83.4 180,96.0 90,107.2 4,115.6 Z"/>
+                <path fill="#A5851B" d="M4,112.6 90,101.4 180,86.6 270,69.8 360,55.0 450,42.0 540,31.0 636,21.6 L636,27.2 540,36.0 450,46.6 360,58.9 270,73.0 180,88.8 90,102.9 4,113.4 Z"/>
+                <path fill="#577F43" d="M4,112.1 90,100.6 180,85.4 270,68.0 360,52.8 450,39.4 540,28.0 636,18.2 L636,21.6 540,31.0 450,42.0 360,55.0 270,69.8 180,86.6 90,101.4 4,112.6 Z"/>
+                <path fill="#A03A6F" d="M4,111.0 90,99.0 180,83.0 270,64.5 360,48.5 450,34.5 540,22.5 636,13.0 L636,18.2 540,28.0 450,39.4 360,52.8 270,68.0 180,85.4 90,100.6 4,112.1 Z"/>
+                <path fill="#8A8880" d="M4,110.0 90,97.5 180,80.5 270,61.0 360,44.0 450,30.0 540,18.5 636,10.0 L636,13.0 540,22.5 450,34.5 360,48.5 270,64.5 180,83.0 90,99.0 4,111.0 Z"/>
               </g>
             </svg>
             <div class="legend">
-              <span><i style="background:#5B8DEF"></i>ASML</span>
-              <span><i style="background:#9C7CE0"></i>VWRL</span>
-              <span><i style="background:#3FBF9E"></i>BESI</span>
-              <span><i style="background:#E8964A"></i>SHELL</span>
-              <span><i style="background:#C9A227"></i>PROP</span>
-              <span><i style="background:#63C08A"></i>PRX</span>
-              <span><i style="background:#F2748C"></i>Other (7)</span>
-              <span><i style="background:#8B96A8"></i>Cash</span>
+              <span><i style="background:#557CD4"></i>ASML</span>
+              <span><i style="background:#7B52AB"></i>VWRL</span>
+              <span><i style="background:#00868B"></i>BESI</span>
+              <span><i style="background:#B0461A"></i>SHELL</span>
+              <span><i style="background:#A5851B"></i>PROP</span>
+              <span><i style="background:#577F43"></i>PRX</span>
+              <span><i style="background:#A03A6F"></i>Other (7)</span>
+              <span><i style="background:#8A8880"></i>Cash</span>
             </div>
             <p class="note">Gestapeld in euro's, niet in procenten. Een band die breder wordt kan een grotere positie zijn, of een portefeuille die als geheel is gegroeid. Kies een andere periode en de zes grootste worden opnieuw bepaald.</p>
           </div>
@@ -982,7 +952,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Income & cost -->
       <div class="panel" id="p4" role="tabpanel" aria-labelledby="t4">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Income &amp; cost</p><span class="meta">apart van het koersresultaat</span></div>
+          <div class="ui-bar"><p class="ui-title">Income &amp; cost</p><span class="meta">apart van het koersresultaat</span></div>
           <div class="ui-in">
             <div class="io four">
               <div>
@@ -1014,7 +984,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Holdings -->
       <div class="panel" id="p5" role="tabpanel" aria-labelledby="t5">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Holdings</p><span class="meta">bedragen uit</span></div>
+          <div class="ui-bar"><p class="ui-title">Holdings</p><span class="meta">bedragen uit</span></div>
           <div class="ui-in">
             <div class="rows">
               <div class="row">
@@ -1053,7 +1023,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Outlook -->
       <div class="panel" id="p6" role="tabpanel" aria-labelledby="t6">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Outlook</p><span class="meta">geen meting</span></div>
+          <div class="ui-bar"><p class="ui-title">Outlook</p><span class="meta">geen meting</span></div>
           <div class="ui-in">
             <div class="warn">
               <span class="dotbar"></span>
@@ -1076,23 +1046,23 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
             </div>
             <div class="chart">
               <svg viewBox="0 0 640 110" role="img" aria-label="Wat werkelijk gebeurde tegenover een gunstig, een verwacht en een ongunstig scenario over vijf jaar.">
-                <g stroke="#242C38" stroke-width="1">
+                <g stroke="#E2EEE7" stroke-width="1">
                   <line x1="0" y1="26" x2="640" y2="26"/><line x1="0" y1="56" x2="640" y2="56"/><line x1="0" y1="86" x2="640" y2="86"/>
                 </g>
-                <path fill="none" stroke="#5B8DEF" stroke-width="2" stroke-linejoin="round"
+                <path fill="none" stroke="#557CD4" stroke-width="2" stroke-linejoin="round"
                   d="M4,101 L120,99 L240,96 L360,84 L460,60 L520,50 L636,20"/>
-                <path fill="none" stroke="#63C08A" stroke-width="1.6" stroke-dasharray="4 3"
+                <path fill="none" stroke="#0B5FC4" stroke-width="1.6" stroke-dasharray="4 3"
                   d="M520,50 L636,8"/>
-                <path fill="none" stroke="#8B96A8" stroke-width="1.6" stroke-dasharray="4 3"
+                <path fill="none" stroke="#3F6351" stroke-width="1.6" stroke-dasharray="4 3"
                   d="M520,50 L636,30"/>
-                <path fill="none" stroke="#F2748C" stroke-width="1.6" stroke-dasharray="4 3"
+                <path fill="none" stroke="#C02434" stroke-width="1.6" stroke-dasharray="4 3"
                   d="M520,50 L636,44"/>
               </svg>
               <div class="legend">
-                <span><i style="background:#5B8DEF"></i>What actually happened</span>
-                <span><i style="background:#63C08A"></i>Good market</span>
-                <span><i style="background:#8B96A8"></i>Expected market</span>
-                <span><i style="background:#F2748C"></i>Bad market</span>
+                <span><i style="background:#557CD4"></i>What actually happened</span>
+                <span><i style="background:#0B5FC4"></i>Good market</span>
+                <span><i style="background:#3F6351"></i>Expected market</span>
+                <span><i style="background:#C02434"></i>Bad market</span>
               </div>
               <p class="note">Je eigen historie is te kort voor zelfs drie stukken van vijf jaar, dus dit is een voorbeeld en geen scenario dat uit je eigen verleden komt. Behandel het als rekenwerk op een aangenomen rendement, niet als iets gemeten.</p>
             </div>
@@ -1103,7 +1073,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
       <!-- Notices -->
       <div class="panel" id="p7" role="tabpanel" aria-labelledby="t7">
         <div class="ui">
-          <div class="ui-bar"><span class="tick"></span><p class="ui-title">Notices</p><span class="meta">alles wat de reconstructie hardop wil zeggen</span></div>
+          <div class="ui-bar"><p class="ui-title">Notices</p><span class="meta">alles wat de reconstructie hardop wil zeggen</span></div>
           <div class="ui-in">
             <div class="chips">
               <span class="chip note">1 NOTE</span>
@@ -1116,8 +1086,8 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
                 <p>Deze grafieken zijn gebouwd uit gegenereerde fixtures, via hetzelfde codepad dat ook je echte rekening doorloopt. Nuttig om de interface te controleren, waardeloos als financiële informatie.</p>
               </div>
             </div>
-            <div class="warn" style="margin-top:12px; border-color:rgba(99,192,138,.35); background:rgba(99,192,138,.08)">
-              <span class="dotbar" style="background:var(--a-green)"></span>
+            <div class="warn" style="margin-top:12px; border-color:rgba(11,95,196,.35); background:rgba(11,95,196,.06)">
+              <span class="dotbar" style="background:var(--a-blue)"></span>
               <div>
                 <b>Total matches DEGIRO</b>
                 <p>De gereconstrueerde eindwaarde is precies € 121.303,57.</p>
@@ -1251,7 +1221,7 @@ footer a{text-decoration:none; color:var(--text-2); transition:color .25s var(--
 <div class="shell">
     <footer>
       <span>Asteria · een project van prulwerk.nl</span>
-      <span class="ver">extensie <b id="ver">0.74.1</b> · pagina <b id="sitever">2026.10.09</b></span>
+      <span class="ver">extensie <b id="ver">0.75.0</b> · pagina <b id="sitever">2026.12.29</b></span>
       <span class="flinks">
         <a href="https://github.com/SirSquirell/Claudiclaude">Broncode</a>
         <a href="/handleiding.html">Handleiding</a>

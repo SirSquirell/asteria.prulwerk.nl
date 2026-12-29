@@ -6,7 +6,9 @@ Statische GitHub Pages-site voor Asteria. Twee pagina's in de root:
 naar GitHub moet om te installeren). Verandert INSTALL.md daar, dan volgt
 `handleiding.html` in dezelfde week; de enige bewuste afwijking staat als
 comment boven stap 1. `fonts/` bevat de zelfgehoste
-Archivo-instances, `og.png` is het gerenderde Open Graph-beeld, `robots.txt`
+Plus Jakarta Sans (de stijl van prulwerk.nl, een lichte modus), `grogg.webp`
+komt uit de repo van prulwerk.nl, `og.png` is het Open Graph-beeld (gerenderd met
+`tools/make-og.mjs`), `robots.txt`
 en `sitemap.xml` staan in de root omdat dit het enige pad is dat GitHub Pages
 voor dit domein serveert.
 
@@ -54,8 +56,9 @@ Verander de eventnamen (`asteria:ready`, `asteria:open-demo`,
   `overflow-x:hidden`; `node tools/check-overflow.mjs` meet het in een
   headless Chromium (en eist een lege console, dus ook geen CSP-overtreding).
   Draai dat na elke wijziging aan opmaak of aan de CSP-meta.
-- Het app-palet (`--a-*` custom properties) staat op `:root`, niet in een
-  `prefers-color-scheme`-query: de gereconstrueerde product-UI kleurt niet
-  mee met het paginathema, net als een schermafdruk dat ook niet doet.
+- Het app-palet (`--a-*` custom properties) volgt de tokens van de app
+  (`src/ui/styles.css` in Claudiclaude): verandert de app, dan dit blok mee.
+- Een lichte modus, geen donkere modus. Tekst niet kleiner dan 13px, geen
+  gespatieerde hoofdletters.
 - Elk bedrag op de pagina komt uit de demomodus (`npm run demo` in
   Claudiclaude). Niet verzinnen, ook niet voor illustratiedoeleinden.
